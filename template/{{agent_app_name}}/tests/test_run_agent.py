@@ -91,15 +91,36 @@ def test_run_agent_requires_the_arguments_it_cannot_default() -> None:
 
 
 @pytest.mark.parametrize(
-    ("preset", "expected_endpoint"),
+    ("preset", "expected_endpoint", "expected_headers"),
     [
         # Codespace kernels: the notebooks service presets only the endpoint.
-        ({"OTEL_EXPORTER_OTLP_ENDPOINT": "http://preset:4318"}, "http://preset:4318"),
-        ({}, "http://collector:4318"),
+        (
+            {"OTEL_EXPORTER_OTLP_ENDPOINT": "http://preset:4318"},
+            "http://preset:4318",
+            "X-DataRobot-Api-Key=token,X-DataRobot-Entity-Id=use_case-1",
+        ),
+        (
+            {"OTEL_EXPORTER_OTLP_HEADERS": "X-DataRobot-Api-Key=other"},
+            "http://collector:4318",
+            "X-DataRobot-Api-Key=other,X-DataRobot-Entity-Id=use_case-1",
+        ),
+        (
+            {
+                "OTEL_EXPORTER_OTLP_HEADERS": "X-DataRobot-Api-Key=other,"
+                "X-DataRobot-Entity-Id=preset"
+            },
+            "http://collector:4318",
+            "X-DataRobot-Api-Key=other,X-DataRobot-Entity-Id=preset",
+        ),
+        (
+            {},
+            "http://collector:4318",
+            "X-DataRobot-Api-Key=token,X-DataRobot-Entity-Id=use_case-1",
+        ),
     ],
 )
-def test_otel_setup_adds_auth_headers_unless_preset(
-    preset: dict[str, str], expected_endpoint: str
+def test_otel_setup_keeps_preset_values_and_adds_a_missing_entity_id(
+    preset: dict[str, str], expected_endpoint: str, expected_headers: str
 ) -> None:
     env = {
         k: v for k, v in os.environ.items() if not k.startswith("OTEL_EXPORTER_OTLP_")
@@ -125,7 +146,4 @@ def test_otel_setup_adds_auth_headers_unless_preset(
     )
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.splitlines() == [
-        expected_endpoint,
-        "X-DataRobot-Api-Key=token,X-DataRobot-Entity-Id=use_case-1",
-    ]
+    assert result.stdout.splitlines() == [expected_endpoint, expected_headers]
