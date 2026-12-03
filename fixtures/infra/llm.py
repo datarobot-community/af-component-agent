@@ -1,9 +1,14 @@
 # This fixture provides runtime parameters for E2E testing.
 # These parameters configure the LLM Gateway and model for all agent frameworks.
 # Matches the configuration used in recipe-datarobot-agent-templates.
+import os
+
 import pulumi_datarobot
 
-default_model: str = "datarobot/azure/gpt-5-mini-2025-08-07"
+# Override with LLM_DEFAULT_MODEL for envs whose LLM Gateway catalog lacks the default.
+default_model: str = (
+    os.environ.get("LLM_DEFAULT_MODEL") or "datarobot/azure/gpt-5-mini-2025-08-07"
+)
 
 custom_model_runtime_parameters: list[
     pulumi_datarobot.CustomModelRuntimeParameterValueArgs
@@ -19,6 +24,6 @@ custom_model_runtime_parameters: list[
     pulumi_datarobot.CustomModelRuntimeParameterValueArgs(
         key="LLM_DEFAULT_MODEL",
         type="string",
-        value="datarobot/azure/gpt-5-mini-2025-08-07",
+        value=default_model,
     ),
 ]
