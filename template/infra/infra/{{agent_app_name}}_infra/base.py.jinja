@@ -501,17 +501,24 @@ def get_mcp_runtime_parameters_from_env(
         )
         pulumi.info(f"MCP configured with external server: {external_mcp_url}")
 
-    # Add optional EXTERNAL_MCP_HEADERS
-    external_mcp_headers = os.environ.get("EXTERNAL_MCP_HEADERS")
+    # Add optional EXTERNAL_MCP_HEADERS as a credential so auth tokens inside
+    # the header JSON are not stored in plaintext on the model.
+    external_mcp_headers = os.environ.get("EXTERNAL_MCP_HEADERS", "").strip()
     if external_mcp_headers:
+        external_mcp_headers_cred = pulumi_datarobot.ApiTokenCredential(
+            {{agent_app_name}}_asset_name + " External MCP Headers",
+            args=pulumi_datarobot.ApiTokenCredentialArgs(
+                api_token=str(external_mcp_headers)
+            ),
+        )
         mcp_runtime_parameters.append(
             pulumi_datarobot.CustomModelRuntimeParameterValueArgs(
                 key="EXTERNAL_MCP_HEADERS",
-                type="string",
-                value=external_mcp_headers,
+                type="credential",
+                value=external_mcp_headers_cred.id,
             )
         )
-        pulumi.info(f"External MCP configured with headers: {external_mcp_headers}")
+        pulumi.info("External MCP configured with headers credential")
 
     # Add optional EXTERNAL_MCP_TRANSPORT parameter
     external_mcp_transport = os.environ.get("EXTERNAL_MCP_TRANSPORT")
@@ -740,7 +747,7 @@ def build_shared_agent_runtime_parameters() -> list[
     container env var (plain value, or a ``dr-credential`` reference for
     ``type="credential"`` entries — see ``workload.py``).
 
-    As a side effect, creates the session-secret / {% if use_agent_memory == 'mem0' %}Mem0-key / {% endif %}IDP-JWK
+    As a side effect, creates the session-secret / {% if use_agent_memory == 'mem0' %}Mem0-key / {% endif %}IDP-JWK / external-MCP-headers
     credentials{% if use_agent_memory == 'datarobot_memory_service' %} and the ``MemorySpace`` resource (configuring its LLM routing){% endif %} — all
     runtime-agnostic. Excludes ``CUSTOM_MODEL_WORKERS``: that parameter is a
     DataRobot custom-model-container gunicorn-wrapper convention with no
