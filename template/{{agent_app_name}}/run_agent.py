@@ -155,13 +155,15 @@ def setup_logging(
 
 
 def setup_otel_env_variables(entity_id: str) -> None:
-    # do not override if already set
-    if os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT") or os.environ.get(
-        "OTEL_EXPORTER_OTLP_HEADERS"
-    ):
-        root.info(
-            "OTEL_EXPORTER_OTLP_ENDPOINT or OTEL_EXPORTER_OTLP_HEADERS already set, skipping"
-        )
+    """Point the OTLP exporter at DataRobot and authenticate it for ``entity_id``.
+
+    Preset headers are kept as they are. A preset endpoint alone is replaced: the
+    notebooks service sets OTEL_EXPORTER_OTLP_ENDPOINT in codespace kernels without
+    headers, so the collector rejected the spans with 401. The endpoint always comes
+    from DataRobot settings, so the API key is never sent anywhere else.
+    """
+    if os.environ.get("OTEL_EXPORTER_OTLP_HEADERS"):
+        root.info("OTEL_EXPORTER_OTLP_HEADERS already set, skipping")
         return
 
     datarobot_endpoint = os.environ.get("DATAROBOT_ENDPOINT", "")
