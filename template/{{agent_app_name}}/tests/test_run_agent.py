@@ -91,15 +91,15 @@ def test_run_agent_requires_the_arguments_it_cannot_default() -> None:
 
 
 @pytest.mark.parametrize(
-    "preset",
+    ("preset", "expected_endpoint"),
     [
         # Codespace kernels: the notebooks service presets only the endpoint.
-        {"OTEL_EXPORTER_OTLP_ENDPOINT": "http://preset:4318"},
-        {},
+        ({"OTEL_EXPORTER_OTLP_ENDPOINT": "http://preset:4318"}, "http://preset:4318"),
+        ({}, "http://collector:4318"),
     ],
 )
-def test_otel_setup_sends_auth_headers_only_to_datarobot(
-    preset: dict[str, str],
+def test_otel_setup_adds_auth_headers_unless_preset(
+    preset: dict[str, str], expected_endpoint: str
 ) -> None:
     env = {
         k: v for k, v in os.environ.items() if not k.startswith("OTEL_EXPORTER_OTLP_")
@@ -126,6 +126,6 @@ def test_otel_setup_sends_auth_headers_only_to_datarobot(
 
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines() == [
-        "http://collector:4318",
+        expected_endpoint,
         "X-DataRobot-Api-Key=token,X-DataRobot-Entity-Id=use_case-1",
     ]

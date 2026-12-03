@@ -157,10 +157,9 @@ def setup_logging(
 def setup_otel_env_variables(entity_id: str) -> None:
     """Point the OTLP exporter at DataRobot and authenticate it for ``entity_id``.
 
-    Preset headers are kept as they are. A preset endpoint alone is replaced: the
-    notebooks service sets OTEL_EXPORTER_OTLP_ENDPOINT in codespace kernels without
-    headers, so the collector rejected the spans with 401. The endpoint always comes
-    from DataRobot settings, so the API key is never sent anywhere else.
+    Preset headers are kept as they are. A preset endpoint alone still gets the
+    headers: the notebooks service sets OTEL_EXPORTER_OTLP_ENDPOINT in codespace
+    kernels without any, and the collector rejects unauthenticated spans with 401.
     """
     if os.environ.get("OTEL_EXPORTER_OTLP_HEADERS"):
         root.info("OTEL_EXPORTER_OTLP_HEADERS already set, skipping")
@@ -168,7 +167,9 @@ def setup_otel_env_variables(entity_id: str) -> None:
 
     datarobot_endpoint = os.environ.get("DATAROBOT_ENDPOINT", "")
     datarobot_api_token = os.environ.get("DATAROBOT_API_TOKEN")
-    otlp_endpoint = os.environ.get("DATAROBOT_OTEL_COLLECTOR_BASE_URL", "")
+    otlp_endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT") or os.environ.get(
+        "DATAROBOT_OTEL_COLLECTOR_BASE_URL", ""
+    )
 
     if not (datarobot_endpoint or otlp_endpoint):
         root.warning(
