@@ -188,18 +188,15 @@ jobs:
           LLM_DEFAULT_MODEL: "datarobot/azure/gpt-5-mini-2025-08-07"
           DATAROBOT_ENDPOINT: ${{ secrets.DATAROBOT_ENDPOINT }}
           DATAROBOT_API_TOKEN: ${{ secrets.DATAROBOT_API_TOKEN }}
-          REDACT_SECRETS: |
-            ${{ secrets.DATAROBOT_API_TOKEN }}
-            ${{ secrets.DATAROBOT_ENDPOINT }}
         run: |
           # Capture console output (nothing else writes log files) so the
           # failure artifact carries real triage data. `shell: bash` runs with
           # -o pipefail, so a pytest failure still fails the step despite the pipe.
-          # Redacted before tee: GitHub masks job secrets in the step log only,
-          # and never the keys and tokens the tests create.
+          # The token is removed before tee: the log is uploaded as an artifact,
+          # and GitHub masks secrets in the step log only, not in artifact files.
           uv run --all-extras pytest --import-mode=importlib -vv -s \
             ./tests/e2e/test_agent_e2e.py 2>&1 \
-            | python3 .github/actions/upload-redacted-logs/redact.py \
+            | sed -u "s|${DATAROBOT_API_TOKEN}|[REDACTED]|g" \
             | tee "e2e-${{ matrix.framework }}.log"
       - name: Tear down E2E resources
         if: always()
@@ -246,15 +243,15 @@ jobs:
         # Also on cancellation: a runner eviction/timeout ends as `cancelled`, not
         # `failure`, and we still want the triage logs.
         if: failure() || cancelled()
-        uses: ./.github/actions/upload-redacted-logs
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-logs-${{ matrix.framework }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            e2e-${{ matrix.framework }}.log
-            ./.rendered/agent_${{ matrix.framework }}/**/*.log
-          secrets: |
-            ${{ secrets.DATAROBOT_API_TOKEN }}
-            ${{ secrets.DATAROBOT_ENDPOINT }}
+          # Only the tee'd log: it is the one file the token was removed from.
+          path: e2e-${{ matrix.framework }}.log
+          # The tee'd console log is always written on failure, so a missing
+          # file here signals something went wrong with capture — warn, not ignore.
+          if-no-files-found: warn
+          retention-days: 7
 
   # The Workload API runtime (ENABLE_AGENT_ON_WORKLOAD_API=true). Separate job,
   # not folded into the matrix above: verification is entirely different (no
@@ -326,14 +323,11 @@ jobs:
           LLM_DEFAULT_MODEL: "datarobot/azure/gpt-5-mini-2025-08-07"
           DATAROBOT_ENDPOINT: ${{ secrets.DATAROBOT_ENDPOINT }}
           DATAROBOT_API_TOKEN: ${{ secrets.DATAROBOT_API_TOKEN }}
-          REDACT_SECRETS: |
-            ${{ secrets.DATAROBOT_API_TOKEN }}
-            ${{ secrets.DATAROBOT_ENDPOINT }}
         run: |
-          # Redacted before tee, as in the `e2e-custom-models` job.
+          # Token removed before tee, as in the `e2e-custom-models` job.
           uv run --all-extras pytest --import-mode=importlib -vv -s \
             ./tests/e2e/test_agent_workload_e2e.py 2>&1 \
-            | python3 .github/actions/upload-redacted-logs/redact.py \
+            | sed -u "s|${DATAROBOT_API_TOKEN}|[REDACTED]|g" \
             | tee "e2e-workload-api-${{ matrix.framework }}.log"
       - name: Tear down E2E resources
         if: always()
@@ -381,12 +375,9 @@ jobs:
           (cd "$infra" && uv run pulumi stack rm -f -y "$stack") || true
       - name: Upload E2E logs
         if: failure() || cancelled()
-        uses: ./.github/actions/upload-redacted-logs
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-logs-workload-api-${{ matrix.framework }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            e2e-workload-api-${{ matrix.framework }}.log
-            ./.rendered/agent_${{ matrix.framework }}/**/*.log
-          secrets: |
-            ${{ secrets.DATAROBOT_API_TOKEN }}
-            ${{ secrets.DATAROBOT_ENDPOINT }}
+          path: e2e-workload-api-${{ matrix.framework }}.log
+          if-no-files-found: warn
+          retention-days: 7

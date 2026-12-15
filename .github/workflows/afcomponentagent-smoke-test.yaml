@@ -96,14 +96,20 @@ jobs:
         shell: sh
         working-directory: ./rendered
         run: |
+          rc=0
           task agent:cli -- \
             execute \
             --user_prompt "Reply with one word: OK." \
-            > ./agent/output.log 2>&1
+            > ./agent/output.log 2>&1 || rc=$?
+          # The log is uploaded as an artifact on failure, and GitHub does not
+          # mask secrets in artifact files.
+          sed -i "s|${DATAROBOT_API_TOKEN}|[REDACTED]|g" ./agent/output.log
           cat ./agent/output.log
+          exit "$rc"
         env:
           UV_CACHE_DIR: /.uv_cache
           LLM_DEFAULT_MODEL: ${{ matrix.model.id }}
+          DATAROBOT_API_TOKEN: ${{ secrets.DATAROBOT_API_TOKEN }}
       - name: Validate response
         shell: sh
         working-directory: ./rendered
@@ -123,10 +129,8 @@ jobs:
           echo "PASS: smoke test succeeded"
       - name: Upload logs on failure
         if: failure()
-        uses: ./.github/actions/upload-redacted-logs
+        uses: actions/upload-artifact@v7
         with:
           name: smoke-logs-${{ matrix.framework }}-${{ matrix.model.label }}
           path: ./rendered/agent/output.log
-          secrets: |
-            ${{ secrets.DATAROBOT_API_TOKEN }}
-            ${{ secrets.DATAROBOT_ENDPOINT }}
+          retention-days: 7
