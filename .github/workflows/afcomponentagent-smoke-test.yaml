@@ -102,8 +102,10 @@ jobs:
             --user_prompt "Reply with one word: OK." \
             > ./agent/output.log 2>&1 || rc=$?
           # The log is uploaded as an artifact on failure, and GitHub does not
-          # mask secrets in artifact files.
-          sed -i "s|${DATAROBOT_API_TOKEN}|[REDACTED]|g" ./agent/output.log
+          # mask secrets in artifact files. If the token cannot be removed, the
+          # log is deleted so there is nothing to upload.
+          sed -i "s|${DATAROBOT_API_TOKEN}|[REDACTED]|g" ./agent/output.log \
+            || { rm -f ./agent/output.log; exit 1; }
           cat ./agent/output.log
           exit "$rc"
         env:
