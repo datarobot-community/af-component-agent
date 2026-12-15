@@ -1213,6 +1213,33 @@ class TestBuildSharedAgentRuntimeParameters:
         params = base.build_shared_agent_runtime_parameters()
         assert not any(p.key == "AGENT_CARD_REGISTRY_SOFT_CACHE_TTL" for p in params)
 
+    @pytest.mark.parametrize(
+        ("key", "value"),
+        [
+            ("AGENT_CARD_REGISTRY_PATH", "/discovery/agentCards/"),
+            ("AGENT_CARD_REGISTRY_SOURCE", "prefer_enclave"),
+            ("AGENT_CARD_REGISTRY_CACHE_TTL", "3600"),
+            ("AGENT_CARD_REGISTRY_TIMEOUT", "9"),
+            ("AGENT_CARD_REGISTRY_ON_DUPLICATE", "last"),
+        ],
+    )
+    def test_registry_setting_included_when_set(self, monkeypatch, key, value):
+        import infra.{{agent_app_name}}_infra.base as base
+
+        monkeypatch.setenv(key, f" {value} ")
+        params = base.build_shared_agent_runtime_parameters()
+        param = next(p for p in params if p.key == key)
+        assert param.type == "string"
+        assert param.value == value
+
+    def test_registry_settings_absent_when_unset(self, monkeypatch):
+        import infra.{{agent_app_name}}_infra.base as base
+
+        for key in base.AGENT_CARD_REGISTRY_SETTINGS:
+            monkeypatch.delenv(key, raising=False)
+        params = base.build_shared_agent_runtime_parameters()
+        assert not any(p.key in base.AGENT_CARD_REGISTRY_SETTINGS for p in params)
+
     def test_private_jwk_becomes_credential(self, monkeypatch):
         import infra.{{agent_app_name}}_infra.base as base
 
