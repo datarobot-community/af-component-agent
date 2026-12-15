@@ -99,6 +99,7 @@ Repositories linked at the top are either public, or meant to become public. The
 - Do not include internal code, proprietary logic, or private repository references.
 - Avoid leaking internal architecture, infrastructure details, or security mechanisms.
 - Keep comments, README and any other communication language civil, polite, and free of internal references
+- Flag any workflow step that uploads logs or test results with `actions/upload-artifact` directly. Artifact files are public and GitHub does not mask secrets in them: use `.github/actions/upload-redacted-logs` instead.
 
 ### B2. Update CHANGELOG
 
