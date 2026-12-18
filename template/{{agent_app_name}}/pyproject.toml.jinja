@@ -26,7 +26,7 @@ readme = "README.md"
 requires-python = ">=3.11.5, <3.14"
 dependencies = [
     "datarobot-genai[{{ genai_extras | join(', ') }}]>=0.34.3,<0.35.0",
-    "datarobot-mlops==11.1.28",
+    "datarobot-mlops==11.15.4",
     # datarobot.core.config gives us getenv-based runtime parameter loading, plus the
     # DataRobotAppFrameworkBaseSettings and LLMConfig classes that agent/config.py and
     # datarobot-genai both build on. 3.18 is the first release carrying those LLM config
