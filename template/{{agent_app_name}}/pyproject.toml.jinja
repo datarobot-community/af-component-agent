@@ -25,7 +25,7 @@ description = "Implementation of {{ agent_app_name }}"
 readme = "README.md"
 requires-python = ">=3.11.5, <3.14"
 dependencies = [
-    "datarobot-genai[{{ genai_extras | join(', ') }}]>=0.34.3,<0.35.0",
+    "datarobot-genai[{{ genai_extras | join(', ') }}]>=0.34.5,<0.35.0",
     "datarobot-mlops==11.15.4",
     # datarobot.core.config gives us getenv-based runtime parameter loading, plus the
     # DataRobotAppFrameworkBaseSettings and LLMConfig classes that agent/config.py and
@@ -33,6 +33,8 @@ dependencies = [
     # pieces. datarobot-genai brings the auth and fs extras along with its own.
     "datarobot[core]>=3.18.0,<4.0.0",
     "gunicorn>=25.0.0",  # We require this to run dragent workers in deployments
+    # First release that works on pandas 3, which the pandas override in [tool.uv] forces.
+    "datarobot-moderations>=11.5.8",
 
     # Keep this in sync with the ag-ui-protocol version in fastapi_server/pyproject.toml of the
     # recipe-datarobot-agent-application.
@@ -350,6 +352,7 @@ override-dependencies = [
     "opentelemetry-exporter-otlp-proto-http==1.45.2,<2.0.0",
     "opentelemetry-instrumentation==0.66b2,<0.67",
     "opentelemetry-sdk==1.45.2,<2.0.0",
+    "pandas>=3,<4",
     "python-dotenv>=1.2.2,<2.0.0",
 ]
 # cve-sync:end

@@ -45,7 +45,7 @@ dev = [
 requires-dist = [
     { name = "backoff", marker = "extra == 'dev'", specifier = ">=2.0.0" },
     { name = "datarobot", extras = ["core"], marker = "extra == 'dev'", specifier = ">=3.18.0,<4.0.0" },
-    { name = "datarobot-genai", marker = "extra == 'dev'", specifier = ">=0.34.3,<0.35.0" },
+    { name = "datarobot-genai", marker = "extra == 'dev'", specifier = ">=0.34.5,<0.35.0" },
     { name = "jinja-cli", specifier = ">=1.2.2" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.8.0" },
     { name = "openai", marker = "extra == 'dev'", specifier = ">=2.30.0" },
@@ -235,11 +235,11 @@ core = [
 
 [[package]]
 name = "datarobot-genai"
-version = "0.34.3"
+version = "0.34.5"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/32/a7/cf0af0ee48cfea6b01a5d73c7287ce24024ae8365ca5e241b9a02218caaf/datarobot_genai-0.34.3.tar.gz", hash = "sha256:895f95303b47d34b3e2031b626425b1d6b769e1dcf0a937c02e4a1c41dc22c59", size = 631752, upload-time = "2026-11-27T11:18:31.137Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f1/3a/012663922a7a26e0f9f846ceece7bab961783eb11ea5bb58dce80b3e2b8e/datarobot_genai-0.34.5.tar.gz", hash = "sha256:73babaf912ba728a49468154d38481d3e13fb3a2c91c4def4958ee0cbe54a5e4", size = 632107, upload-time = "2026-12-18T14:20:01.697Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4f/91/217b2d2d14daa1d251f0f242204bdaaddd2457ceb15e9aa2eb17ef9cb6e3/datarobot_genai-0.34.3-py3-none-any.whl", hash = "sha256:169432c3234317e016b6cc6aed5473736d50c21b0eb3dd387eeeb272390bf7a5", size = 882093, upload-time = "2026-11-27T11:18:29.233Z" },
+    { url = "https://files.pythonhosted.org/packages/57/02/905d9d9343e8adf56a0a8c256fbb4e5d7c1574f3484296a7501c0b7cbdb4/datarobot_genai-0.34.5-py3-none-any.whl", hash = "sha256:e8c1287880e03efe4946f15dfabd2477867f56f8644d79785a073f222af24898", size = 882666, upload-time = "2026-12-18T14:19:59.333Z" },
 ]
 
 [[package]]
