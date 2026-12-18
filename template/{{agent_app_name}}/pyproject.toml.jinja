@@ -268,6 +268,10 @@ exclude-dependencies = [
     "wheel",                    # build-time packaging tool; not a runtime dependency
     "pip",                      # nvidia-nat-core dep; vendors msgpack and setuptools
     "datarobot-early-access",   # randomly overlaps the core `datarobot`
+    # Vertex judge LLM for moderation guards, pulled in via datarobot-moderations[all]; not used.
+    # A guard configured with llm_type GOOGLE fails with ModuleNotFoundError.
+    "google-cloud-aiplatform",
+    "llama-index-llms-vertex",
 ]
 # Managed by cve-sync from policy/. Do not hand-edit between the markers below:
 # `cve-sync sync` regenerates both keys wholesale from policy and drops anything
