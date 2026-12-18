@@ -33,8 +33,6 @@ dependencies = [
     # pieces. datarobot-genai brings the auth and fs extras along with its own.
     "datarobot[core]>=3.18.0,<4.0.0",
     "gunicorn>=25.0.0",  # We require this to run dragent workers in deployments
-    # First release that works on pandas 3, which the pandas override in [tool.uv] forces.
-    "datarobot-moderations>=11.5.8",
 
     # Keep this in sync with the ag-ui-protocol version in fastapi_server/pyproject.toml of the
     # recipe-datarobot-agent-application.
