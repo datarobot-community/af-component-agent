@@ -31,7 +31,10 @@ tasks:
     desc: 🛠️ Install agent uv dependencies
     cmds:
       - echo "Updating local dependencies for {{ agent_app_name }}"
-      - "{% raw %}{{.UV_CMD}}{% endraw %} sync --extra dev"
+      # datarobot_early_access and datarobot expose the same import package.
+      # Reinstall the SDK so removing early access cannot leave valid dist-info
+      # pointing at removed datarobot module files.
+      - "{% raw %}{{.UV_CMD}}{% endraw %} sync --extra dev --reinstall-package datarobot"
       - if [ -f pyproject.toml ] && [ -d docker_context ]; then cp pyproject.toml docker_context/pyproject.toml; fi
       - if [ -f uv.lock ] && [ -d docker_context ]; then cp uv.lock docker_context/uv.lock; fi
     aliases:
