@@ -31,7 +31,7 @@ dependencies = [
     # DataRobotAppFrameworkBaseSettings and LLMConfig classes that agent/config.py and
     # datarobot-genai both build on. 3.18 is the first release carrying those LLM config
     # pieces. datarobot-genai brings the auth and fs extras along with its own.
-    "datarobot[core]>=3.18.0,<4.0.0",
+    "datarobot[core]>=3.22.0,<4.0.0",
     "gunicorn>=25.0.0",  # We require this to run dragent workers in deployments
     # First release that works on pandas 3, which the pandas override in [tool.uv] forces.
     "datarobot-moderations>=11.5.8",
