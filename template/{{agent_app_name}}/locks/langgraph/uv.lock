@@ -195,7 +195,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "ag-ui-protocol", specifier = "==0.1.15" },
-    { name = "datarobot", extras = ["core"], specifier = ">=3.18.0,<4.0.0" },
+    { name = "datarobot", extras = ["core"], specifier = ">=3.22.0,<4.0.0" },
     { name = "datarobot-genai", extras = ["langgraph", "dragent", "auth"], specifier = ">=0.34.5,<0.35.0" },
     { name = "datarobot-mlops", specifier = "==11.15.4" },
     { name = "datarobot-moderations", specifier = ">=11.5.8" },
@@ -928,7 +928,7 @@ wheels = [
 
 [[package]]
 name = "datarobot"
-version = "3.19.0"
+version = "3.22.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
@@ -943,9 +943,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3e/4e/0cc58b5d55c0c50d5c5b464b004afcfee6cfcbbec5b3b8918270470d046b/datarobot-3.19.0.tar.gz", hash = "sha256:5319c45f525ffaf38283468ecae9437fc6ced7969f7dac647253e729f851738c", size = 918779, upload-time = "2026-09-01T12:09:15.358Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/68/b5/adb3399a817aa8f10b0ec0f5653aa8157388db2b80b29dc8abcf85e57524/datarobot-3.22.0.tar.gz", hash = "sha256:be7c32c6b7a2bd96895a3085d319ee177d0ef25e887bd19cd6c2d5a9ef8f02db", size = 1121200, upload-time = "2026-12-16T18:44:42.476Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b8/f1/dc6a0e6e9a53cc3c7ce98d68d25b9f426f2b342c9ff897c75088aead41c0/datarobot-3.19.0-py3-none-any.whl", hash = "sha256:1631d687689b0fb999c107ba6d3bdb09c73d63c576a4bd8db53329dbd29063ed", size = 995969, upload-time = "2026-09-01T12:09:13.562Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/71/1d1ecfb62b85cc2d0bcaecce71e99d04e7857cfc8506d7d17e0c26b47bd5/datarobot-3.22.0-py3-none-any.whl", hash = "sha256:5ab1ef144b078682fd056f95699c049faeefbd41aa49f8212a07df489205d7ec", size = 1288786, upload-time = "2026-12-16T18:44:40.539Z" },
 ]
 
 [package.optional-dependencies]
@@ -1796,7 +1796,7 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "filelock" },
     { name = "fsspec" },
-    { name = "hf-xet", marker = "platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'" },
+    { name = "hf-xet", marker = "platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64' or platform_machine == 'aarch64' and (sys_platform == 'linux' or sys_platform == 'win32')" },
     { name = "packaging" },
     { name = "pyyaml" },
     { name = "requests" },
@@ -5088,7 +5088,7 @@ name = "sqlalchemy"
 version = "2.0.49"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "greenlet", marker = "platform_machine == 'AMD64' or platform_machine == 'WIN32' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'ppc64le' or platform_machine == 'win32' or platform_machine == 'x86_64'" },
+    { name = "greenlet", marker = "platform_machine == 'AMD64' or platform_machine == 'WIN32' or platform_machine == 'amd64' or platform_machine == 'ppc64le' or platform_machine == 'win32' or platform_machine == 'x86_64' or platform_machine == 'aarch64' and (sys_platform == 'linux' or sys_platform == 'win32')" },
     { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/09/45/461788f35e0364a8da7bda51a1fe1b09762d0c32f12f63727998d85a873b/sqlalchemy-2.0.49.tar.gz", hash = "sha256:d15950a57a210e36dd4cec1aac22787e2a4d57ba9318233e2ef8b2daf9ff2d5f", size = 9898221, upload-time = "2026-04-03T16:38:11.704Z" }
